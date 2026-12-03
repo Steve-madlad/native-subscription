@@ -11,21 +11,21 @@ export const tabs: Tab[] = [
   {
     name: "index",
     title: "Home",
-    icon: <House />,
+    icon: <House color="white" />,
   },
   {
     name: "subscriptions",
     title: "Subscriptions",
-    icon: <Wallet />,
+    icon: <Wallet color="white" />,
   },
   {
     name: "insights",
     title: "Insights",
-    icon: <ChartColumn />,
+    icon: <ChartColumn color="white" />,
   },
   {
     name: "settings",
     title: "Settings",
-    icon: <Settings />,
+    icon: <Settings color="white" />,
   },
 ];
