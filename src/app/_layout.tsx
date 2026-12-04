@@ -1,5 +1,6 @@
 import { useFonts } from "expo-font";
 import { SplashScreen, Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 
 import "@/global.css";
 import { useEffect } from "react";
@@ -27,6 +28,7 @@ export default function RootLayout() {
 
   return (
     <View style={{ flex: 1 }}>
+      <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }} />
 
       {fontError && (
