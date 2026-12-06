@@ -6,6 +6,8 @@ import "@/global.css";
 import { useEffect } from "react";
 import { Text, View } from "react-native";
 
+SplashScreen.preventAutoHideAsync();
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     "sans-light": require("../../assets/fonts/PlusJakartaSans-Light.ttf"),

@@ -1,12 +1,10 @@
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { clsx, type ClassValue } from "clsx";
 import dayjs from "dayjs";
-
+import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
-
 
 export const formatCurrency = (value: number, currency = "USD"): string => {
   try {
@@ -24,7 +22,9 @@ export const formatCurrency = (value: number, currency = "USD"): string => {
 export const formatSubscriptionDateTime = (value?: string): string => {
   if (!value) return "Not provided";
   const parsedDate = dayjs(value);
-  return parsedDate.isValid() ? parsedDate.format("MM/DD/YYYY") : "Not provided";
+  return parsedDate.isValid()
+    ? parsedDate.format("MM/DD/YYYY")
+    : "Not provided";
 };
 
 export const formatStatusLabel = (value?: string): string => {

@@ -30,9 +30,42 @@ export default function index() {
 
   return (
     <SafeAreaView className="p-5 flex-1 bg-background font-sans-extrabold">
+      <FlatList
+        data={HOME_SUBSCRIPTIONS}
+        extraData={expandedSubscriptionId}
+        showsVerticalScrollIndicator={false}
+        ItemSeparatorComponent={() => <View className="h-4" />}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={() => <HomeContnet />}
+        ListEmptyComponent={
+          <Text className="home-empty-state">No subscriptions yet.</Text>
+        }
+        contentContainerClassName="pb-25"
+        renderItem={({ item }: ListRenderItemInfo<Subscription>) => (
+          <SubscriptionCard
+            {...item}
+            expanded={expandedSubscriptionId === item.id}
+            onPress={() =>
+              setExpandedSubscriptionId(
+                expandedSubscriptionId === item.id ? null : item.id,
+              )
+            }
+          />
+        )}
+      />
+    </SafeAreaView>
+  );
+}
+
+function HomeContnet() {
+  return (
+    <View>
       <View className="home-header">
         <View className="home-user">
-          <Image className="home-avatar" source={images.avatar}></Image>
+          <Image
+            className="home-avatar bg-accent"
+            source={images.avatar}
+          ></Image>
           <Text className="home-user-name">{HOME_USER.name}</Text>
         </View>
 
@@ -52,7 +85,7 @@ export default function index() {
       </View>
 
       <View>
-        <ListHeading>Upcoming</ListHeading>
+        <ListHeading>Upcoming </ListHeading>
         <FlatList
           data={UPCOMING_SUBSCRIPTIONS}
           renderItem={({ item }: ListRenderItemInfo<UpcomingSubscription>) => (
@@ -67,21 +100,7 @@ export default function index() {
         />
       </View>
 
-      <View>
-        <ListHeading>All Subscriptions</ListHeading>
-
-        <SubscriptionCard
-          {...HOME_SUBSCRIPTIONS[0]}
-          expanded={expandedSubscriptionId === HOME_SUBSCRIPTIONS[0].id}
-          onPress={() =>
-            setExpandedSubscriptionId(
-              expandedSubscriptionId === HOME_SUBSCRIPTIONS[0].id
-                ? null
-                : HOME_SUBSCRIPTIONS[0].id,
-            )
-          }
-        />
-      </View>
-    </SafeAreaView>
+      <ListHeading>All Subscriptions</ListHeading>
+    </View>
   );
 }

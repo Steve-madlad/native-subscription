@@ -32,7 +32,7 @@ export const tabs: Tab[] = [
 ];
 
 export const HOME_USER = {
-  name: "Steve Lad",
+  name: "Steve Madlad",
 };
 
 export const HOME_BALANCE = {

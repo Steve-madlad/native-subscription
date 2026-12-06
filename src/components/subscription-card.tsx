@@ -24,10 +24,7 @@ export default function SubscriptionCard({
 }: SubscriptionCardProps) {
   return (
     <Pressable
-      className={cn(
-        expanded ? "sub-card-expanded" : "bg-card",
-        "p-3 rounded-xl",
-      )}
+      className={cn(expanded ? "sub-card-expanded" : "bg-card", "sub-card")}
       onPress={onPress}
       style={!expanded && color ? { backgroundColor: color } : undefined}
     >
@@ -66,6 +63,9 @@ export default function SubscriptionCard({
                   {paymentMethod?.trim()}
                 </Text>
               </View>
+            </View>
+            
+            <View className="sub-row">
               <View className="sub-row-copy">
                 <Text className="sub-label">Category:</Text>
                 <Text
@@ -76,6 +76,9 @@ export default function SubscriptionCard({
                   {category?.trim() || plan?.trim()}
                 </Text>
               </View>
+            </View>
+
+            <View className="sub-row">
               <View className="sub-row-copy">
                 <Text className="sub-label">Started:</Text>
                 <Text
@@ -86,6 +89,8 @@ export default function SubscriptionCard({
                   {startDate ? formatSubscriptionDateTime(startDate) : ""}
                 </Text>
               </View>
+            </View>
+            <View className="sub-row">
               <View className="sub-row-copy">
                 <Text className="sub-label">Renewal Date:</Text>
                 <Text
@@ -96,6 +101,8 @@ export default function SubscriptionCard({
                   {renewalDate ? formatSubscriptionDateTime(renewalDate) : ""}
                 </Text>
               </View>
+            </View>
+            <View className="sub-row">
               <View className="sub-row-copy">
                 <Text className="sub-label">Status:</Text>
                 <Text
