@@ -1,0 +1,214 @@
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { useSignIn } from "@clerk/expo";
+import { useSignInWithGoogle } from "@clerk/expo/google";
+import AntDesign from "@expo/vector-icons/AntDesign";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Link } from "expo-router";
+import { Eye, EyeOff } from "lucide-react-native";
+import { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { Alert, Pressable, Text, TextInput, View } from "react-native";
+import { z } from "zod";
+
+const signInSchema = z.object({
+  identifier: z.string().trim().min(1, "Enter your email or username"),
+  password: z.string().min(1, "Enter your password"),
+});
+
+type SignInFormData = z.infer<typeof signInSchema>;
+
+export default function SignIn() {
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<SignInFormData>({
+    resolver: zodResolver(signInSchema),
+    defaultValues: {
+      identifier: "",
+      password: "",
+    },
+  });
+
+  const { signIn } = useSignIn();
+  const { startGoogleAuthenticationFlow } = useSignInWithGoogle();
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  const handlePasswordSignIn = async ({
+    identifier,
+    password,
+  }: SignInFormData) => {
+    const { error } = await signIn.password({ identifier, password });
+
+    if (error) {
+      Alert.alert("Sign-in failed", error.message);
+      return;
+    }
+
+    if (signIn.status === "complete") {
+      const { error: finalizeError } = await signIn.finalize();
+      if (finalizeError) {
+        Alert.alert("Sign-in failed", finalizeError.message);
+      }
+      return;
+    }
+
+    Alert.alert(
+      "Additional verification required",
+      "This account requires another verification step. Contact support to sign in.",
+    );
+  };
+
+  const handleGoogleSignIn = async () => {
+    setGoogleLoading(true);
+    try {
+      const { createdSessionId, setActive } =
+        await startGoogleAuthenticationFlow();
+
+      if (createdSessionId && setActive) {
+        await setActive({ session: createdSessionId });
+      }
+    } catch (error) {
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        (error.code === "SIGN_IN_CANCELLED" || error.code === "-5")
+      ) {
+        return;
+      }
+
+      Alert.alert(
+        "Google sign-in failed",
+        error instanceof Error ? error.message : "Please try again.",
+      );
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
+  return (
+    <View className="bg-background px-5">
+      <View className="gap-5">
+        <Controller
+          control={control}
+          name="identifier"
+          render={({ field: { onChange, onBlur, value } }) => (
+            <View className="gap-2">
+              <Text className={`text-sm font-semibold font-sans-semibold ${errors.identifier ? "text-red-500" : ""}`}>
+                Email or username
+              </Text>
+              <TextInput
+                placeholder="Email or username"
+                value={value}
+                onChangeText={onChange}
+                onBlur={onBlur}
+                autoCapitalize="none"
+                autoCorrect={false}
+                keyboardType="email-address"
+                autoComplete="username"
+                textContentType="username"
+                className={`py-3 border font-sans rounded-lg pl-4 placeholder:pl-4 ${errors.identifier ? "border-red-500" : "border-border"}`}
+              />
+              <FormError message={errors?.identifier?.message} />
+            </View>
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="password"
+          render={({ field: { onChange, onBlur, value } }) => (
+            <View className="gap-2">
+              <Text className={`text-sm font-semibold font-sans-semibold ${errors.password ? "text-red-500" : ""}`}>
+                Password
+              </Text>
+              <View className="relative">
+                <TextInput
+                  placeholder="Enter your password"
+                  value={value}
+                  onChangeText={onChange}
+                  onBlur={onBlur}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  secureTextEntry={!showPassword}
+                  autoComplete="current-password"
+                  textContentType="password"
+                  className={`py-3 border font-sans rounded-lg pl-4 pr-12 placeholder:pl-4 ${errors.password ? "border-red-500" : "border-border"}`}
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={showPassword ? "Hide password" : "Show password"}
+                  onPress={() => setShowPassword((visible) => !visible)}
+                  className="absolute right-3 top-0 bottom-0 justify-center"
+                  hitSlop={8}
+                >
+                  {showPassword ? (
+                    <EyeOff size={20} color="#6b7280" />
+                  ) : (
+                    <Eye size={20} color="#6b7280" />
+                  )}
+                </Pressable>
+              </View>
+              <FormError message={errors?.password?.message} />
+            </View>
+          )}
+        />
+
+        <Pressable
+          disabled={isSubmitting}
+          className="bg-accent flex-center hover:bg-accent/70 active:bg-accent/70 rounded-xl py-4 flex gap-3 mt-5"
+          onPress={() => void handleSubmit(handlePasswordSignIn)()}
+        >
+          <Text className="text-center text-white font-semibold font-sans-semibold text-md">
+            Sign In
+          </Text>
+          {isSubmitting && <LoadingSpinner size={20} color="#fff" />}
+        </Pressable>
+      </View>
+
+      <View className="gap-4">
+        <View className="align-center mt-4.5 gap-4">
+          <View className="h-px flex-1 bg-gray-300" />
+          <Text className="text-gray-500 text-lg -translate-y-0.5">or</Text>
+          <View className="h-px flex-1 bg-gray-300" />
+        </View>
+
+        <Pressable
+          disabled={googleLoading}
+          className="flex-row bg-[#333] items-center justify-center gap-3 rounded-xl border border-gray-300 px-5 py-3 active:bg-accent"
+          onPress={handleGoogleSignIn}
+        >
+          <AntDesign name="google" size={24} color="white" />
+          <Text className="font-semibold text-white">Continue with Google</Text>
+          {googleLoading && <LoadingSpinner size={20} color="#fff" />}
+        </Pressable>
+      </View>
+
+      <Text className="text-center mt-3">
+        Don&apos;t have an account?{" "}
+        <Link href="/(auth)/sign-up" asChild>
+          <View className="relative translate-y-1">
+            <Text className="text-accent font-sans-bold">Sign Up</Text>
+            <View className="absolute bottom-0 left-0 w-full h-0.5 bg-accent rounded-full" />
+          </View>
+        </Link>
+      </Text>
+    </View>
+  );
+}
+
+function FormError({
+  message,
+  className,
+}: {
+  message?: string;
+  className?: string;
+}) {
+  if (!message) return null;
+
+  return (
+    <Text className={`text-red-500 text-sm ${className ?? ""}`}>{message}</Text>
+  );
+}

@@ -5,7 +5,7 @@
 @import "nativewind/theme";
 
 @theme {
-  --color-background: #fff9e3;
+  --color-background: var(--background);
   --color-foreground: #081126;
   --color-card: #fff8e7;
   --color-muted: #f6eecf;
@@ -43,6 +43,10 @@
   --font-sans-semibold: sans-semibold;
   --font-sans-bold: sans-bold;
   --font-sans-extrabold: sans-extrabold;
+}
+
+:root {
+  --background: #fff9e3
 }
 
 @layer base {

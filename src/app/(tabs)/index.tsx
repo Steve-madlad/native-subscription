@@ -7,14 +7,16 @@ import {
   UPCOMING_SUBSCRIPTIONS,
 } from "@/constants/data";
 import images from "@/constants/images";
+import { useAuth, useUser } from "@clerk/expo";
 import ListHeading from "@components/list-heading";
 import dayjs from "dayjs";
-import { Plus } from "lucide-react-native";
+import { LogOut, Plus } from "lucide-react-native";
 import { styled } from "nativewind";
 import { useState } from "react";
 import {
   FlatList,
   Image,
+  Pressable,
   Text,
   View,
   type ListRenderItemInfo,
@@ -58,6 +60,11 @@ export default function index() {
 }
 
 function HomeContnet() {
+  const { signOut } = useAuth();
+  const { isLoaded, isSignedIn, user } = useUser();
+
+  console.log({ user, isLoaded });
+
   return (
     <View>
       <View className="home-header">
@@ -66,12 +73,16 @@ function HomeContnet() {
             className="home-avatar bg-accent"
             source={images.avatar}
           ></Image>
-          <Text className="home-user-name">{HOME_USER.name}</Text>
+          <Text className="home-user-name">{user?.username}</Text>
         </View>
 
-        <View className="border border-border p-3 rounded-full">
-          <Plus />
-        </View>
+        {isSignedIn && (
+          <Pressable onPress={() => signOut()}>
+            <View className="border border-border p-3 rounded-full">
+              <LogOut />
+            </View>
+          </Pressable>
+        )}
       </View>
 
       <View className="home-balance-card">
@@ -104,3 +115,4 @@ function HomeContnet() {
     </View>
   );
 }
+
