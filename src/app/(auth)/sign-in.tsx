@@ -1,6 +1,7 @@
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useSignIn } from "@clerk/expo";
 import { useSignInWithGoogle } from "@clerk/expo/google";
+import { usePostHog } from "posthog-react-native";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "expo-router";
@@ -31,6 +32,7 @@ export default function SignIn() {
   });
 
   const { signIn } = useSignIn();
+  const posthog = usePostHog();
   const { startGoogleAuthenticationFlow } = useSignInWithGoogle();
   const [googleLoading, setGoogleLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -50,6 +52,8 @@ export default function SignIn() {
       const { error: finalizeError } = await signIn.finalize();
       if (finalizeError) {
         Alert.alert("Sign-in failed", finalizeError.message);
+      } else {
+        posthog?.capture("account_signed_in", { auth_method: "password" });
       }
       return;
     }
@@ -68,6 +72,7 @@ export default function SignIn() {
 
       if (createdSessionId && setActive) {
         await setActive({ session: createdSessionId });
+        posthog?.capture("account_signed_in", { auth_method: "google" });
       }
     } catch (error) {
       if (

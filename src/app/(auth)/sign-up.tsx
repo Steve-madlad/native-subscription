@@ -1,6 +1,7 @@
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useSignUp } from "@clerk/expo";
 import { useSignInWithGoogle } from "@clerk/expo/google";
+import { usePostHog } from "posthog-react-native";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "expo-router";
@@ -94,6 +95,7 @@ export default function SignIn() {
   });
 
   const { signUp } = useSignUp();
+  const posthog = usePostHog();
   const { startGoogleAuthenticationFlow } = useSignInWithGoogle();
   const [verifyLoading, setVerifyLoading] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -118,6 +120,7 @@ export default function SignIn() {
 
       if (createdSessionId && setActive) {
         await setActive({ session: createdSessionId });
+        posthog?.capture("account_signed_up", { auth_method: "google" });
       }
     } catch (error) {
       if (
@@ -207,6 +210,8 @@ export default function SignIn() {
       const { error: finalizeError } = await signUp.finalize();
       if (finalizeError) {
         Alert.alert("Verification failed", finalizeError.message);
+      } else {
+        posthog?.capture("account_signed_up", { auth_method: "email" });
       }
     } catch (error) {
       console.log({ error });

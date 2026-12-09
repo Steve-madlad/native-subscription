@@ -3,14 +3,14 @@ import UpcomingSubscriptionCard from "@/components/upcoming-subscription-card";
 import {
   HOME_BALANCE,
   HOME_SUBSCRIPTIONS,
-  HOME_USER,
   UPCOMING_SUBSCRIPTIONS,
 } from "@/constants/data";
 import images from "@/constants/images";
 import { useAuth, useUser } from "@clerk/expo";
+import { usePostHog } from "posthog-react-native";
 import ListHeading from "@components/list-heading";
 import dayjs from "dayjs";
-import { LogOut, Plus } from "lucide-react-native";
+import { LogOut } from "lucide-react-native";
 import { styled } from "nativewind";
 import { useState } from "react";
 import {
@@ -25,7 +25,8 @@ import { SafeAreaView as SafeArea } from "react-native-safe-area-context";
 
 const SafeAreaView = styled(SafeArea);
 
-export default function index() {
+export default function Home() {
+  const posthog = usePostHog();
   const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<
     string | null
   >(null);
@@ -47,11 +48,17 @@ export default function index() {
           <SubscriptionCard
             {...item}
             expanded={expandedSubscriptionId === item.id}
-            onPress={() =>
-              setExpandedSubscriptionId(
-                expandedSubscriptionId === item.id ? null : item.id,
-              )
-            }
+            onPress={() => {
+              const isExpanded = expandedSubscriptionId === item.id;
+              if (!isExpanded) {
+                posthog?.capture("subscription_card_expanded", {
+                  subscription_category: item.category,
+                  billing_frequency: item.billing,
+                  subscription_status: item.status,
+                });
+              }
+              setExpandedSubscriptionId(isExpanded ? null : item.id);
+            }}
           />
         )}
       />
@@ -62,6 +69,7 @@ export default function index() {
 function HomeContnet() {
   const { signOut } = useAuth();
   const { isLoaded, isSignedIn, user } = useUser();
+  const posthog = usePostHog();
 
   console.log({ user, isLoaded });
 
@@ -77,7 +85,12 @@ function HomeContnet() {
         </View>
 
         {isSignedIn && (
-          <Pressable onPress={() => signOut()}>
+          <Pressable
+            onPress={() => {
+              posthog?.capture("account_signed_out");
+              void signOut();
+            }}
+          >
             <View className="border border-border p-3 rounded-full">
               <LogOut />
             </View>
