@@ -1,4 +1,4 @@
-import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
+import { Platform, StyleSheet, Text, useColorScheme, type TextProps } from 'react-native';
 
 // import { Fonts, ThemeColor } from '@/constants/theme';
 
@@ -8,8 +8,9 @@ export type ThemedTextProps = TextProps & {
 };
 
 export function ThemedText({ style, type = 'default', ...rest }: ThemedTextProps) {
-
-  return <Text style={[styles[type], style]} {...rest} />;
+  const colorScheme = useColorScheme();
+  const color = colorScheme === 'dark' ? '#f9fafb' : '#081126';
+  return <Text style={[styles[type], { color }, style]} {...rest} />;
 }
 
 const styles = StyleSheet.create({

@@ -4,7 +4,8 @@ import {
   formatStatusLabel,
   formatSubscriptionDateTime,
 } from "@/lib/utils";
-import { Image, Pressable, Text, View } from "react-native";
+import SubscriptionIcon from "@/components/subscription-icon";
+import { Pressable, Text, View, useColorScheme } from "react-native";
 
 export default function SubscriptionCard({
   billing,
@@ -22,20 +23,28 @@ export default function SubscriptionCard({
   expanded,
   onPress,
 }: SubscriptionCardProps) {
+  const colorScheme = useColorScheme();
   return (
     <Pressable
-      className={cn(expanded ? "sub-card-expanded" : "bg-card", "sub-card")}
+      className={cn(
+        expanded
+          ? colorScheme === "dark"
+            ? "bg-[#1f3a3a]"
+            : "sub-card-expanded"
+          : "bg-card",
+        "sub-card",
+      )}
       onPress={onPress}
-      style={!expanded && color ? { backgroundColor: color } : undefined}
+      style={!expanded && color && colorScheme !== "dark" ? { backgroundColor: color } : undefined}
     >
       <View className="sub-head">
         <View className="sub-main">
-          <Image className="sub-icon" source={icon}></Image>
+          <SubscriptionIcon icon={icon} size={64} />
           <View className="sub-copy">
             <Text numberOfLines={1} className="sub-title">
               {name}
             </Text>
-            <Text numberOfLines={1} ellipsizeMode="tail">
+            <Text numberOfLines={1} ellipsizeMode="tail" className="sub-meta">
               {category?.trim() ||
                 plan?.trim() ||
                 (renewalDate ? formatSubscriptionDateTime(renewalDate) : "")}

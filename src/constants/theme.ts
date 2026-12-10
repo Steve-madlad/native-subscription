@@ -10,6 +10,10 @@ export const colors = {
     success: "#16a34a",
     destructive: "#dc2626",
     subscription: "#8fd1bd",
+    iconTileLight: "#fff9e3",
+    iconTileDark: "#263449",
+    iconMarkLight: "#081126",
+    iconMarkDark: "#fff9e3",
 } as const;
 
 export const spacing = {

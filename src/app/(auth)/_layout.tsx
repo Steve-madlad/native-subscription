@@ -1,6 +1,6 @@
 import { Stack, usePathname } from "expo-router";
 import { createContext, Dispatch, SetStateAction, useState } from "react";
-import { Text, View } from "react-native";
+import { Image, Text, useColorScheme, View } from "react-native";
 
 type AuthContextType = {
   isVerifying: boolean;
@@ -14,34 +14,36 @@ export default function AuthLayout() {
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
   const [email, setEmail] = useState<string>("");
   const pathname = usePathname();
+  const colorScheme = useColorScheme();
 
   return (
     <AuthContext.Provider value={{ isVerifying, setIsVerifying, setEmail }}>
       <View className="bg-background h-full py-2 pt-30">
         <View className="col-full-center gap-3">
           <View className="flex-center gap-3">
-            <View className="bg-accent p-3 px-5 rounded-xl ">
-              <Text className="text-white text-xl font-semibold">R</Text>
-            </View>
+            <Image
+              source={require("../../../assets/images/logo.png")}
+              className="h-14 w-14 rounded-2xl"
+            />
             <View>
-              <Text className="font-extrabold font-sans-extrabold text-2xl">
+              <Text className="font-extrabold font-sans-extrabold text-2xl text-primary">
                 Recurrly
               </Text>
-              <Text className="text-gray-400 -translate-y-1 text-sm font-bold font-sans-bold">
+              <Text className="text-muted-foreground -translate-y-1 text-sm font-bold font-sans-bold">
                 Subscriptions
               </Text>
             </View>
           </View>
 
           <View className="mt-8 mb-15 col-full-center">
-            <Text className="text-2xl font-bold font-sans-bold">
+            <Text className="text-2xl font-bold font-sans-bold text-primary">
               {isVerifying
                 ? "Verify your email"
                 : pathname === "/sign-in"
                   ? "Sign into your account"
                   : "Create your account"}
             </Text>
-            <Text className="text-center px-5 text-gray-400 font-medium font-sans-medium">
+            <Text className="text-center px-5 text-muted-foreground font-medium font-sans-medium">
               {isVerifying
                 ? `Enter the verification code sent to ${email}`
                 : pathname === "/sign-in"
@@ -55,7 +57,7 @@ export default function AuthLayout() {
           screenOptions={{
             headerShown: false,
             contentStyle: {
-              backgroundColor: "#fff9e3",
+              backgroundColor: colorScheme === "dark" ? "#111827" : "#fff9e3",
             },
           }}
         />

@@ -15,6 +15,7 @@ import {
   Text,
   TextInput,
   View,
+  useColorScheme,
 } from "react-native";
 import { OtpInput } from "react-native-otp-entry";
 import { z } from "zod";
@@ -54,6 +55,9 @@ function FormError({
 }
 
 export default function SignIn() {
+  const colorScheme = useColorScheme();
+  const secondaryIconColor = colorScheme === "dark" ? "#c3cad5" : "#6b7280";
+  const otpTextColor = colorScheme === "dark" ? "#f9fafb" : "#081126";
   const auth = useContext(AuthContext);
   if (!auth) {
     throw new Error("AuthContext provider is missing");
@@ -233,7 +237,7 @@ export default function SignIn() {
           {isVerifying ? (
             <View className="mb-3">
               <Text
-                className={`text-lg mb-4 font-semibold font-sans-semibold ${errors.verificationCode ? "text-red-500" : ""}`}
+                className={`text-lg mb-4 font-semibold font-sans-semibold ${errors.verificationCode ? "text-red-500" : "text-primary"}`}
               >
                 Verification Code
               </Text>
@@ -259,10 +263,11 @@ export default function SignIn() {
                     }}
                     onFilled={handleVerify}
                     theme={{
+                      pinCodeTextStyle: { color: otpTextColor },
                       pinCodeContainerStyle: {
                         borderColor: errors.verificationCode
                           ? "#ef4444"
-                          : "#d1d5db",
+                          : colorScheme === "dark" ? "#4b5563" : "#d1d5db",
                       },
                       focusedPinCodeContainerStyle: {
                         borderColor: errors.verificationCode
@@ -293,7 +298,7 @@ export default function SignIn() {
                 onPress={() => void sendVerificationCode()}
               >
                 <Text
-                  className={`text-base font-semibold font-sans-semibold ${resendSeconds > 0 || resendLoading ? "text-gray-500" : ""}`}
+                  className={`text-base font-semibold font-sans-semibold ${resendSeconds > 0 || resendLoading ? "text-muted-foreground" : "text-primary"}`}
                 >
                   {resendLoading
                     ? "Sending code..."
@@ -303,7 +308,7 @@ export default function SignIn() {
                     : ""}
                 </Text>
                 <View
-                  className={`absolute bottom-0 right-0 left-0 h-0.5 rounded-full ${resendSeconds > 0 || resendLoading ? "bg-gray-400" : "bg-black"}`}
+                  className={`absolute bottom-0 right-0 left-0 h-0.5 rounded-full ${resendSeconds > 0 || resendLoading ? "bg-muted-foreground" : "bg-primary"}`}
                 />
               </Pressable>
             </View>
@@ -315,7 +320,7 @@ export default function SignIn() {
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View className="gap-2">
                     <Text
-                      className={`text-sm font-semibold font-sans-semibold ${errors.username ? "text-red-500" : ""}`}
+                      className={`text-sm font-semibold font-sans-semibold ${errors.username ? "text-red-500" : "text-primary"}`}
                     >
                       Username
                     </Text>
@@ -325,7 +330,8 @@ export default function SignIn() {
                       onChangeText={onChange}
                       onBlur={onBlur}
                       autoCapitalize="none"
-                      className={`py-3 border font-sans rounded-lg pl-4 placeholder:pl-4 ${errors.username ? "border-red-500" : "border-border"}`}
+                      placeholderTextColor={colorScheme === "dark" ? "#9ca3af" : "#77756d"}
+                      className={`py-3 border font-sans rounded-lg pl-4 text-primary placeholder:pl-4 ${errors.username ? "border-red-500" : "border-border"}`}
                     />
                   </View>
                 )}
@@ -338,7 +344,7 @@ export default function SignIn() {
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View className="gap-2">
                     <Text
-                      className={`text-sm font-semibold font-sans-semibold ${errors.emailAddress ? "text-red-500" : ""}`}
+                      className={`text-sm font-semibold font-sans-semibold ${errors.emailAddress ? "text-red-500" : "text-primary"}`}
                     >
                       Email
                     </Text>
@@ -348,7 +354,8 @@ export default function SignIn() {
                       onChangeText={onChange}
                       onBlur={onBlur}
                       autoCapitalize="none"
-                      className={`py-3 border font-sans rounded-lg pl-4 placeholder:pl-4 ${errors.emailAddress ? "border-red-500" : "border-border"}`}
+                      placeholderTextColor={colorScheme === "dark" ? "#9ca3af" : "#77756d"}
+                      className={`py-3 border font-sans rounded-lg pl-4 text-primary placeholder:pl-4 ${errors.emailAddress ? "border-red-500" : "border-border"}`}
                     />
                   </View>
                 )}
@@ -361,7 +368,7 @@ export default function SignIn() {
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View className="gap-2">
                     <Text
-                      className={`text-sm font-semibold font-sans-semibold ${errors.password ? "text-red-500" : ""}`}
+                      className={`text-sm font-semibold font-sans-semibold ${errors.password ? "text-red-500" : "text-primary"}`}
                     >
                       Password
                     </Text>
@@ -374,7 +381,8 @@ export default function SignIn() {
                         autoCapitalize="none"
                         autoCorrect={false}
                         secureTextEntry={!showPassword}
-                        className={`py-3 border font-sans rounded-lg pl-4 pr-12 placeholder:pl-4 ${errors.password ? "border-red-500" : "border-border"}`}
+                        placeholderTextColor={colorScheme === "dark" ? "#9ca3af" : "#77756d"}
+                        className={`py-3 border font-sans rounded-lg pl-4 pr-12 text-primary placeholder:pl-4 ${errors.password ? "border-red-500" : "border-border"}`}
                       />
                       <Pressable
                         accessibilityRole="button"
@@ -386,16 +394,16 @@ export default function SignIn() {
                         hitSlop={8}
                       >
                         {showPassword ? (
-                          <EyeOff size={20} color="#6b7280" />
+                          <EyeOff size={20} color={secondaryIconColor} />
                         ) : (
-                          <Eye size={20} color="#6b7280" />
+                          <Eye size={20} color={secondaryIconColor} />
                         )}
                       </Pressable>
                     </View>
                   </View>
                 )}
               />
-              <Text className="text-gray-400 -translate-y-2">
+              <Text className="text-muted-foreground -translate-y-2">
                 Minimum 8 characters required
               </Text>
               <FormError
@@ -409,7 +417,7 @@ export default function SignIn() {
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View className="gap-2 -translate-y-3">
                     <Text
-                      className={`text-sm font-semibold font-sans-semibold ${errors.confirmPassword ? "text-red-500" : ""}`}
+                      className={`text-sm font-semibold font-sans-semibold ${errors.confirmPassword ? "text-red-500" : "text-primary"}`}
                     >
                       Confirm Password
                     </Text>
@@ -422,7 +430,8 @@ export default function SignIn() {
                         autoCapitalize="none"
                         autoCorrect={false}
                         secureTextEntry={!showConfirmPassword}
-                        className={`py-3 border font-sans rounded-lg pl-4 pr-12 placeholder:pl-4 ${errors.confirmPassword ? "border-red-500" : "border-border"}`}
+                        placeholderTextColor={colorScheme === "dark" ? "#9ca3af" : "#77756d"}
+                        className={`py-3 border font-sans rounded-lg pl-4 pr-12 text-primary placeholder:pl-4 ${errors.confirmPassword ? "border-red-500" : "border-border"}`}
                       />
                       <Pressable
                         accessibilityRole="button"
@@ -438,9 +447,9 @@ export default function SignIn() {
                         hitSlop={8}
                       >
                         {showConfirmPassword ? (
-                          <EyeOff size={20} color="#6b7280" />
+                          <EyeOff size={20} color={secondaryIconColor} />
                         ) : (
-                          <Eye size={20} color="#6b7280" />
+                          <Eye size={20} color={secondaryIconColor} />
                         )}
                       </Pressable>
                     </View>
@@ -456,14 +465,14 @@ export default function SignIn() {
 
           <Pressable
             disabled={isSubmitting || verifyLoading}
-            className="bg-accent flex-center hover:bg-accent/70 active:bg-accent/70 rounded-xl mt-5 py-4 flex gap-3"
+            className="flex-center rounded-xl mt-5 py-4 flex gap-3 bg-accent hover:bg-accent/70 active:bg-accent/70"
             onPress={
               isVerifying
                 ? () => void handleSubmit(() => handleVerify())()
                 : () => void handleSubmit(handleSignUp)()
             }
           >
-            <Text className="text-center text-white font-semibold font-sans-semibold text-md">
+            <Text className="text-center font-semibold font-sans-semibold text-md text-accent-foreground">
               {isVerifying ? "Verify" : "Create Account"}
             </Text>
             {((isSubmitting && Object.keys(errors).length === 0) ||
@@ -473,22 +482,22 @@ export default function SignIn() {
 
         <View className="gap-4">
           <View className="align-center mt-4.5 gap-4">
-            <View className="h-px flex-1 bg-gray-300" />
-            <Text className="text-gray-500 text-lg -translate-y-0.5">or</Text>
-            <View className="h-px flex-1 bg-gray-300" />
+            <View className="h-px flex-1 bg-border" />
+            <Text className="text-muted-foreground text-lg -translate-y-0.5">or</Text>
+            <View className="h-px flex-1 bg-border" />
           </View>
           <Pressable
-            className="flex-row bg-[#333] items-center justify-center gap-3 rounded-xl border border-gray-300  px-5 py-3 active:bg-accent"
+            className="flex-row bg-card items-center justify-center gap-3 rounded-xl border border-border px-5 py-3 active:bg-accent"
             onPress={handleGoogleSignIn}
           >
-            <AntDesign name="google" size={24} color="white" />
-            <Text className="font-semibold text-white">
+            <AntDesign name="google" size={24} color="#4285f4" />
+            <Text className="font-semibold text-primary">
               Continue with Google
             </Text>
           </Pressable>
         </View>
 
-        <Text className="text-center mt-3">
+      <Text className="text-center mt-3 text-primary">
           Already have an account?{" "}
           <Link href="/sign-in" asChild>
             <View className="relative translate-y-1">

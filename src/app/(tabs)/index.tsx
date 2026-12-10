@@ -1,45 +1,70 @@
 import SubscriptionCard from "@/components/subscription-card";
 import UpcomingSubscriptionCard from "@/components/upcoming-subscription-card";
+import CreateSubscriptionModal from "@/components/CreateSubscriptionModal";
+import BalanceCard from "@/components/balance-card";
 import {
   HOME_BALANCE,
   HOME_SUBSCRIPTIONS,
   UPCOMING_SUBSCRIPTIONS,
 } from "@/constants/data";
-import images from "@/constants/images";
-import { useAuth, useUser } from "@clerk/expo";
+import { TabBarVisibilityContext } from "@/contexts/tab-bar-visibility";
+import { useUser } from "@clerk/expo";
 import { usePostHog } from "posthog-react-native";
 import ListHeading from "@components/list-heading";
-import dayjs from "dayjs";
-import { LogOut } from "lucide-react-native";
 import { styled } from "nativewind";
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import {
   FlatList,
   Image,
   Pressable,
   Text,
   View,
+  useColorScheme,
   type ListRenderItemInfo,
 } from "react-native";
 import { SafeAreaView as SafeArea } from "react-native-safe-area-context";
+import { Plus } from "lucide-react-native";
+import { getDiceBearAvatarUrl } from "@/lib/avatar";
+import { router } from "expo-router";
 
 const SafeAreaView = styled(SafeArea);
 
 export default function Home() {
   const posthog = usePostHog();
+  const setTabBarVisible = useContext(TabBarVisibilityContext);
+  const [subscriptions, setSubscriptions] =
+    useState<Subscription[]>(HOME_SUBSCRIPTIONS);
+  const [createModalVisible, setCreateModalVisible] = useState(false);
   const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<
     string | null
   >(null);
 
+  const openCreateDrawer = () => {
+    setTabBarVisible(false);
+    setCreateModalVisible(true);
+  };
+
+  const closeCreateDrawer = () => {
+    setCreateModalVisible(false);
+    setTabBarVisible(true);
+  };
+
+  useEffect(
+    () => () => setTabBarVisible(true),
+    [setTabBarVisible],
+  );
+
   return (
     <SafeAreaView className="p-5 flex-1 bg-background font-sans-extrabold">
       <FlatList
-        data={HOME_SUBSCRIPTIONS}
+        data={subscriptions}
         extraData={expandedSubscriptionId}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={() => <View className="h-4" />}
         keyExtractor={(item) => item.id}
-        ListHeaderComponent={() => <HomeContnet />}
+        ListHeaderComponent={() => (
+          <HomeContent onCreateSubscription={openCreateDrawer} />
+        )}
         ListEmptyComponent={
           <Text className="home-empty-state">No subscriptions yet.</Text>
         }
@@ -62,16 +87,24 @@ export default function Home() {
           />
         )}
       />
+      <CreateSubscriptionModal
+        visible={createModalVisible}
+        onClose={closeCreateDrawer}
+        onCreate={(subscription) =>
+          setSubscriptions((current) => [subscription, ...current])
+        }
+      />
     </SafeAreaView>
   );
 }
 
-function HomeContnet() {
-  const { signOut } = useAuth();
-  const { isLoaded, isSignedIn, user } = useUser();
-  const posthog = usePostHog();
-
-  console.log({ user, isLoaded });
+function HomeContent({
+  onCreateSubscription,
+}: {
+  onCreateSubscription: () => void;
+}) {
+  const { user } = useUser();
+  const colorScheme = useColorScheme();
 
   return (
     <View>
@@ -79,34 +112,28 @@ function HomeContnet() {
         <View className="home-user">
           <Image
             className="home-avatar bg-accent"
-            source={images.avatar}
+            source={{ uri: getDiceBearAvatarUrl(String(user?.unsafeMetadata?.dicebearSeed ?? user?.id ?? user?.username ?? "recurrly-user")) }}
           ></Image>
-          <Text className="home-user-name">{user?.username}</Text>
+          <Text className="home-user-name">{user?.firstName ?? user?.username ?? "Account"}</Text>
         </View>
 
-        {isSignedIn && (
+        <View className="flex-row items-center gap-3">
           <Pressable
-            onPress={() => {
-              posthog?.capture("account_signed_out");
-              void signOut();
-            }}
+            accessibilityRole="button"
+            accessibilityLabel="Create subscription"
+            hitSlop={8}
+            onPress={onCreateSubscription}
+            className="border border-slate-400 rounded-full p-2"
           >
-            <View className="border border-border p-3 rounded-full">
-              <LogOut />
-            </View>
+            <Plus size={25} color={colorScheme === "dark" ? "#f9fafb" : "#081126"} />
           </Pressable>
-        )}
-      </View>
-
-      <View className="home-balance-card">
-        <Text className="home-balance-label">Balance</Text>
-        <View className="home-balance-row ">
-          <Text className="home-balance-amount">${HOME_BALANCE.amount}</Text>
-          <Text className="home-balance-data text-white">
-            {dayjs(HOME_BALANCE.nextRenewalDate).format("MM/DD")}
-          </Text>
         </View>
       </View>
+
+      <BalanceCard
+        amount={HOME_BALANCE.amount}
+        nextRenewalDate={HOME_BALANCE.nextRenewalDate}
+      />
 
       <View>
         <ListHeading>Upcoming </ListHeading>
@@ -124,7 +151,7 @@ function HomeContnet() {
         />
       </View>
 
-      <ListHeading>All Subscriptions</ListHeading>
+      <ListHeading onPress={() => router.push("/(tabs)/subscriptions")}>All Subscriptions</ListHeading>
     </View>
   );
 }

@@ -11,8 +11,9 @@ declare global {
 
   interface Subscription {
     id: string;
-    icon: ImageSourcePropType;
+    icon: ImageSourcePropType | React.ReactElement;
     name: string;
+    frequency?: "Monthly" | "Yearly";
     plan?: string;
     category?: string;
     paymentMethod?: string;

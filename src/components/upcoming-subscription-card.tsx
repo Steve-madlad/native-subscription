@@ -1,5 +1,6 @@
 import { formatCurrency } from "@/lib/utils";
-import { Image, Text, View } from "react-native";
+import SubscriptionIcon from "@/components/subscription-icon";
+import { Text, View } from "react-native";
 
 export default function UpcomingSubscriptionCard({
   name,
@@ -15,7 +16,7 @@ export default function UpcomingSubscriptionCard({
       </Text>
 
       <View className="upcoming-row mt-2">
-        <Image className="upcoming-icon" source={icon}></Image>
+        <SubscriptionIcon icon={icon} size={56} variant="upcoming" />
         <View>
           <Text className="upcoming-price">
             {formatCurrency(price, currency)}

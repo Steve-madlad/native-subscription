@@ -1,12 +1,16 @@
 import { ClerkProvider, useAuth, useUser } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
+import { Ionicons } from "@expo/vector-icons";
 import Constants from "expo-constants";
+import * as SystemUI from "expo-system-ui";
 import { useFonts } from "expo-font";
+import { NavigationBar } from "expo-navigation-bar";
 import { SplashScreen, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
-import { Platform, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Platform, Text, View, useColorScheme } from "react-native";
 import { PostHogProvider, usePostHog } from "posthog-react-native";
+import { applyTheme, getPreference } from "@/lib/app-preferences";
 
 import "@/global.css";
 
@@ -33,7 +37,10 @@ if (!publishableKey) {
 }
 
 export default function RootLayout() {
+  const colorScheme = useColorScheme();
+  const systemBackground = colorScheme === "dark" ? "#111827" : "#fff9e3";
   const [fontsLoaded, fontError] = useFonts({
+    ...Ionicons.font,
     "sans-light": require("../../assets/fonts/PlusJakartaSans-Light.ttf"),
     "sans-regular": require("../../assets/fonts/PlusJakartaSans-Regular.ttf"),
     "sans-medium": require("../../assets/fonts/PlusJakartaSans-Medium.ttf"),
@@ -48,9 +55,18 @@ export default function RootLayout() {
     }
   }, [fontError]);
 
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(systemBackground).catch((error) => {
+      console.warn("Unable to update the system footer background:", error);
+    });
+  }, [systemBackground]);
+
   const appTree = (
-    <View style={{ flex: 1 }}>
-      <StatusBar style="dark" />
+    <View style={{ flex: 1, backgroundColor: systemBackground }}>
+      <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+      {Platform.OS === "android" && (
+        <NavigationBar style={colorScheme === "dark" ? "dark" : "light"} />
+      )}
 
       <RootContent fontsLoaded={fontsLoaded} fontError={fontError} />
     </View>
@@ -89,6 +105,23 @@ function RootContent({
   const { isLoaded: isUserLoaded, user } = useUser();
   const posthog = usePostHog();
   const userId = user?.id;
+  const [themeReady, setThemeReady] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getPreference("app-theme")
+      .then((value) => {
+        if (!active) return;
+        applyTheme(value === "light" || value === "dark" ? value : "system");
+      })
+      .catch((error) => console.warn("Unable to restore appearance preference:", error))
+      .finally(() => {
+        if (active) setThemeReady(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!isUserLoaded) return;
@@ -100,7 +133,7 @@ function RootContent({
     }
   }, [isUserLoaded, posthog, userId]);
 
-  const appReady = (fontsLoaded || !!fontError) && isLoaded;
+  const appReady = (fontsLoaded || !!fontError) && isLoaded && themeReady;
 
   useEffect(() => {
     if (appReady) {
@@ -128,6 +161,9 @@ function RootNavigator() {
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="onboarding" />
+
       <Stack.Protected guard={!isSignedIn}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
