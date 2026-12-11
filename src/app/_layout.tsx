@@ -14,7 +14,9 @@ import { applyTheme, getPreference } from "@/lib/app-preferences";
 
 import "@/global.css";
 
-SplashScreen.preventAutoHideAsync();
+void SplashScreen.preventAutoHideAsync().catch((error) => {
+  console.error("[Startup] Unable to hold the native splash screen:", error);
+});
 
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
 const posthogProjectToken =
@@ -33,7 +35,9 @@ if (!posthogProjectToken && __DEV__) {
 }
 
 if (!publishableKey) {
-  throw new Error("Add your Clerk Publishable Key to the .env file");
+  const error = new Error("Add your Clerk Publishable Key to the .env file");
+  console.error("[Startup] Missing Clerk publishable key:", error);
+  throw error;
 }
 
 export default function RootLayout() {
@@ -106,6 +110,22 @@ function RootContent({
   const posthog = usePostHog();
   const userId = user?.id;
   const [themeReady, setThemeReady] = useState(false);
+  const [startupTimedOut, setStartupTimedOut] = useState(false);
+  const appReady = (fontsLoaded || !!fontError) && isLoaded && themeReady;
+
+  useEffect(() => {
+    if (appReady) return;
+    const timeout = setTimeout(() => {
+      setStartupTimedOut(true);
+      console.error("[Startup] App is still loading after 15 seconds.", {
+        fontsLoaded,
+        fontError: fontError?.message ?? null,
+        clerkLoaded: isLoaded,
+        themeReady,
+      });
+    }, 15000);
+    return () => clearTimeout(timeout);
+  }, [appReady, fontError, fontsLoaded, isLoaded, themeReady]);
 
   useEffect(() => {
     let active = true;
@@ -114,7 +134,7 @@ function RootContent({
         if (!active) return;
         applyTheme(value === "light" || value === "dark" ? value : "system");
       })
-      .catch((error) => console.warn("Unable to restore appearance preference:", error))
+      .catch((error) => console.error("[Startup] Unable to restore appearance preference:", error))
       .finally(() => {
         if (active) setThemeReady(true);
       });
@@ -133,15 +153,26 @@ function RootContent({
     }
   }, [isUserLoaded, posthog, userId]);
 
-  const appReady = (fontsLoaded || !!fontError) && isLoaded && themeReady;
-
   useEffect(() => {
-    if (appReady) {
-      SplashScreen.hideAsync();
+    if (appReady || startupTimedOut) {
+      void SplashScreen.hideAsync().catch((error) => {
+        console.error("[Startup] Unable to hide the native splash screen:", error);
+      });
     }
-  }, [appReady]);
+  }, [appReady, startupTimedOut]);
 
-  if (!appReady) return null;
+  if (!appReady && !startupTimedOut) return null;
+
+  if (!appReady) {
+    const message = `Startup timed out. Fonts: ${fontsLoaded ? "ready" : "loading"}; Clerk: ${isLoaded ? "ready" : "loading"}; preferences: ${themeReady ? "ready" : "loading"}.`;
+    return (
+      <View style={{ flex: 1, justifyContent: "center", gap: 12, padding: 24 }}>
+        <Text style={{ fontSize: 20, fontWeight: "700" }}>App is still loading</Text>
+        <Text selectable>{message}</Text>
+        {fontError ? <Text selectable>Font error: {fontError.message}</Text> : null}
+      </View>
+    );
+  }
 
   if (fontError) {
     return (

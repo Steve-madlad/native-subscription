@@ -9,7 +9,6 @@ import {
 } from "@/constants/data";
 import { TabBarVisibilityContext } from "@/contexts/tab-bar-visibility";
 import { useUser } from "@clerk/expo";
-import { usePostHog } from "posthog-react-native";
 import ListHeading from "@components/list-heading";
 import { styled } from "nativewind";
 import { useContext, useEffect, useState } from "react";
@@ -25,19 +24,16 @@ import {
 import { SafeAreaView as SafeArea } from "react-native-safe-area-context";
 import { Plus } from "lucide-react-native";
 import { getDiceBearAvatarUrl } from "@/lib/avatar";
+import { getSubscriptionDetailsHref } from "@/lib/subscription-navigation";
 import { router } from "expo-router";
 
 const SafeAreaView = styled(SafeArea);
 
 export default function Home() {
-  const posthog = usePostHog();
   const setTabBarVisible = useContext(TabBarVisibilityContext);
   const [subscriptions, setSubscriptions] =
     useState<Subscription[]>(HOME_SUBSCRIPTIONS);
   const [createModalVisible, setCreateModalVisible] = useState(false);
-  const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<
-    string | null
-  >(null);
 
   const openCreateDrawer = () => {
     setTabBarVisible(false);
@@ -58,7 +54,6 @@ export default function Home() {
     <SafeAreaView className="p-5 flex-1 bg-background font-sans-extrabold">
       <FlatList
         data={subscriptions}
-        extraData={expandedSubscriptionId}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={() => <View className="h-4" />}
         keyExtractor={(item) => item.id}
@@ -72,18 +67,7 @@ export default function Home() {
         renderItem={({ item }: ListRenderItemInfo<Subscription>) => (
           <SubscriptionCard
             {...item}
-            expanded={expandedSubscriptionId === item.id}
-            onPress={() => {
-              const isExpanded = expandedSubscriptionId === item.id;
-              if (!isExpanded) {
-                posthog?.capture("subscription_card_expanded", {
-                  subscription_category: item.category,
-                  billing_frequency: item.billing,
-                  subscription_status: item.status,
-                });
-              }
-              setExpandedSubscriptionId(isExpanded ? null : item.id);
-            }}
+            onPress={() => router.push(getSubscriptionDetailsHref(item))}
           />
         )}
       />

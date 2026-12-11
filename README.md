@@ -13,7 +13,8 @@ Recurrly is a cross-platform subscription tracker built with Expo and React Nati
 ## Features
 
 - Sign up and sign in with Clerk, including Google sign-in.
-- Review sample subscriptions on the home screen and search the subscription list by name, category, plan, billing frequency, or status.
+- Review sample subscriptions on the home screen, open a dedicated details page, and search the subscription list by name, category, plan, billing frequency, or status.
+- Review billing, payment, category, plan, start, renewal, and status information on each subscription details page.
 - Create subscriptions from a draggable drawer. New items are added to the home screen list for the current app session.
 - View recurring-cost, category, and renewal summaries on the insights screen.
 - Choose system, light, or dark appearance.
@@ -82,6 +83,7 @@ src/
     (auth)/            Sign-in and sign-up screens
     (tabs)/            Home, subscriptions, insights, and settings
     onboarding.tsx     First-run welcome screen
+    subscriptions/[id] Subscription details route
   components/          Shared UI, subscription cards, and create drawer
   constants/           Sample data, icons, images, and theme values
   contexts/            Shared UI context, including tab bar visibility

@@ -1,5 +1,7 @@
 import SubscriptionCard from "@/components/subscription-card";
 import { HOME_SUBSCRIPTIONS } from "@/constants/data";
+import { getSubscriptionDetailsHref } from "@/lib/subscription-navigation";
+import { router } from "expo-router";
 import { Search, X } from "lucide-react-native";
 import { styled } from "nativewind";
 import { useMemo, useState } from "react";
@@ -20,10 +22,6 @@ export default function Subscriptions() {
   const [query, setQuery] = useState("");
   const colorScheme = useColorScheme();
   const foreground = colorScheme === "dark" ? "#f9fafb" : "#081126";
-  const [expandedSubscriptionId, setExpandedSubscriptionId] = useState<
-    string | null
-  >(null);
-
   const filteredSubscriptions = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
     if (!normalizedQuery) return HOME_SUBSCRIPTIONS;
@@ -93,12 +91,7 @@ export default function Subscriptions() {
         renderItem={({ item }: ListRenderItemInfo<Subscription>) => (
           <SubscriptionCard
             {...item}
-            expanded={expandedSubscriptionId === item.id}
-            onPress={() =>
-              setExpandedSubscriptionId(
-                expandedSubscriptionId === item.id ? null : item.id,
-              )
-            }
+            onPress={() => router.push(getSubscriptionDetailsHref(item))}
           />
         )}
       />

@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "test",
-    "slug": "test",
+    "name": "Recurly",
+    "slug": "recurly",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/logo2.png",
-    "scheme": "test",
+    "scheme": "recurly",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/images/logo2.png"
@@ -13,7 +13,7 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#ea7a53",
-        "foregroundImage": "./assets/images/logo2.png"
+        "foregroundImage": "./assets/images/android-adaptive-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.recurly.myapp"
@@ -24,9 +24,9 @@
       "themeColor": "#ea7a53",
       "backgroundColor": "#ea7a53",
       "splash": {
-        "image": "./assets/images/splash-pattern.png",
+        "image": "./assets/images/logo2.png",
         "resizeMode": "contain",
-        "backgroundColor": "#ea7a53"
+        "backgroundColor": "#fff9e3"
       }
     },
     "plugins": [
@@ -40,9 +40,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#ea7a53",
-          "image": "./assets/images/splash-pattern.png",
-          "imageWidth": 250,
+          "backgroundColor": "#fff9e3",
+          "image": "./assets/images/logo2.png",
+          "imageWidth": 180,
           "resizeMode": "contain"
         }
       ],

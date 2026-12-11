@@ -1,12 +1,14 @@
 import { useAuth } from "@clerk/expo";
 import { router } from "expo-router";
 import { useEffect } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { getPreference, setPreference } from "@/lib/app-preferences";
 import { colors } from "@/constants/theme";
+import { useState } from "react";
 
 export default function IndexRoute() {
   const { isLoaded, isSignedIn } = useAuth();
+  const [navigationError, setNavigationError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -20,13 +22,18 @@ export default function IndexRoute() {
           hasSeenWelcome = true;
         }
       } catch (error) {
-        console.warn("Unable to load welcome preference:", error);
+        console.error("[Navigation] Unable to load welcome preference:", error);
         hasSeenWelcome = true;
       }
       if (!active) return;
-      if (isSignedIn) router.replace("/(tabs)");
-      else if (hasSeenWelcome) router.replace("/(auth)/sign-in");
-      else router.replace("/onboarding");
+      try {
+        if (isSignedIn) router.replace("/(tabs)");
+        else if (hasSeenWelcome) router.replace("/(auth)/sign-in");
+        else router.replace("/onboarding");
+      } catch (error) {
+        console.error("[Navigation] Unable to leave the loading screen:", error);
+        setNavigationError(error instanceof Error ? error.message : String(error));
+      }
     };
     void route();
     return () => {
@@ -35,8 +42,14 @@ export default function IndexRoute() {
   }, [isLoaded, isSignedIn]);
 
   return (
-    <View className="flex-1 items-center justify-center bg-background">
-      <ActivityIndicator color={colors.accent} />
+    <View className="flex-1 items-center justify-center gap-3 bg-background px-6">
+      {navigationError ? (
+        <Text selectable className="text-center text-destructive">
+          Could not open the next screen: {navigationError}
+        </Text>
+      ) : (
+        <ActivityIndicator color={colors.accent} />
+      )}
     </View>
   );
 }
