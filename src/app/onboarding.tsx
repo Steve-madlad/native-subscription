@@ -1,7 +1,7 @@
 import { colors } from "@/constants/theme";
 import { setPreference } from "@/lib/app-preferences";
 import { router } from "expo-router";
-import { ArrowRight } from "lucide-react-native";
+import { MoveRight } from "lucide-react-native";
 import { useState } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -18,7 +18,9 @@ async function continueTo(path: "/(auth)/sign-up" | "/(auth)/sign-in") {
 export default function OnboardingScreen() {
   const [navigationError, setNavigationError] = useState<string | null>(null);
 
-  async function continueWithErrorReporting(path: "/(auth)/sign-up" | "/(auth)/sign-in") {
+  async function continueWithErrorReporting(
+    path: "/(auth)/sign-up" | "/(auth)/sign-in",
+  ) {
     try {
       await continueTo(path);
     } catch (error) {
@@ -31,31 +33,13 @@ export default function OnboardingScreen() {
   return (
     <SafeAreaView className="flex-1 bg-accent">
       <View className="flex-1 justify-between px-6 pb-6 pt-4">
-        <View className="flex-row items-center">
-          <View className="h-12 w-12 items-center justify-center rounded-xl bg-[#fff9e3] p-1">
-            <Image
-              source={require("../../assets/images/logo2.png")}
-              resizeMode="contain"
-              className="h-full w-full rounded-lg"
-            />
-          </View>
-          <Text className="ml-3 text-lg font-sans-extrabold text-primary">
-            Recurrly
-          </Text>
-        </View>
-
-        <View className="my-5 h-[42%] w-full items-center justify-center">
-          <View className="items-center rounded-[36px] bg-[#fff9e3] p-3 shadow-lg">
-            <Image
-              source={require("../../assets/images/logo2.png")}
-              resizeMode="contain"
-              className="h-44 w-44 rounded-[28px]"
-              accessibilityLabel="Recurrly app logo"
-            />
-          </View>
-          <Text className="mt-5 text-base font-sans-semibold text-[#081126]">
-            Subscriptions, in sync.
-          </Text>
+        <View className="items-center h-3/5 w-full p-3">
+          <Image
+            source={require("../../assets/images/splash-pattern.png")}
+            resizeMode="contain"
+            className="size-full"
+            accessibilityLabel="Recurrly app logo"
+          />
         </View>
 
         <View>
@@ -73,12 +57,12 @@ export default function OnboardingScreen() {
           <Pressable
             accessibilityRole="button"
             onPress={() => void continueWithErrorReporting("/(auth)/sign-up")}
-            className="mt-7 min-h-14 flex-row items-center justify-center gap-2 rounded-2xl bg-[#081126] px-5"
+            className="mt-7 min-h-14 flex-row items-center justify-center gap-2 duration-300 active:gap-4 rounded-2xl bg-[#fff9e3] px-5"
           >
-            <Text className="text-base font-sans-bold text-[#fff9e3]">
+            <Text className="text-base font-sans-bold -translate-y-px text-black">
               Get started
             </Text>
-            <ArrowRight size={19} color={colors.background} />
+            <MoveRight size={19} color={colors.primary} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -90,7 +74,10 @@ export default function OnboardingScreen() {
             </Text>
           </Pressable>
           {navigationError ? (
-            <Text selectable className="mt-3 text-center text-sm text-destructive">
+            <Text
+              selectable
+              className="mt-3 text-center text-sm text-destructive"
+            >
               Could not open the account page: {navigationError}
             </Text>
           ) : null}

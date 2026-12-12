@@ -173,7 +173,10 @@ export default function Settings() {
               </View>
             </View>
 
-            <ProfileEditor user={user} />
+            <ProfileEditor
+              key={`${user.id}:${user.firstName ?? ""}:${user.lastName ?? ""}:${user.username ?? ""}`}
+              user={user}
+            />
           </View>
         )}
 
@@ -287,23 +290,42 @@ function ProfileEditor({ user }: { user: ClerkUser }) {
   const colorScheme = useColorScheme();
   const [firstName, setFirstName] = useState(user.firstName ?? "");
   const [lastName, setLastName] = useState(user.lastName ?? "");
+  const [username, setUsername] = useState(user.username ?? "");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState<"success" | "error">("success");
+  const canEditUsername = user.username !== null;
 
   const saveProfile = async () => {
     if (!firstName.trim()) {
+      setMessageType("error");
       setMessage("Please enter your first name.");
+      return;
+    }
+    if (canEditUsername && !username.trim()) {
+      setMessageType("error");
+      setMessage("Username cannot be empty.");
       return;
     }
     setSaving(true);
     setMessage("");
     try {
-      await user.update({
+      const updates: Parameters<typeof user.update>[0] = {
         firstName: firstName.trim(),
         lastName: lastName.trim() || undefined,
+      };
+      const nextUsername = username.trim();
+      if (canEditUsername && nextUsername !== user.username) {
+        updates.username = nextUsername;
+      }
+
+      await user.update({
+        ...updates,
       });
+      setMessageType("success");
       setMessage("Profile updated.");
     } catch (error) {
+      setMessageType("error");
       setMessage(
         error instanceof Error
           ? error.message
@@ -342,15 +364,37 @@ function ProfileEditor({ user }: { user: ClerkUser }) {
           placeholderTextColor={colorScheme === "dark" ? "#9ca3af" : "#77756d"}
         />
       </View>
+      {canEditUsername && (
+        <View className="gap-2">
+          <Text className="text-sm font-sans-semibold text-primary">
+            Username
+          </Text>
+          <TextInput
+            value={username}
+            onChangeText={setUsername}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="username"
+            className="rounded-2xl border border-border bg-background px-4 py-3.5 text-base text-primary"
+            placeholder="Username"
+            placeholderTextColor={colorScheme === "dark" ? "#9ca3af" : "#77756d"}
+          />
+        </View>
+      )}
       {!!message && (
-        <Text className="text-sm text-muted-foreground">{message}</Text>
+        <Text
+          accessibilityRole={messageType === "error" ? "alert" : undefined}
+          className={`text-sm ${messageType === "error" ? "text-red-500" : colorScheme === "dark" ? "text-green-400" : "text-green-600"}`}
+        >
+          {message}
+        </Text>
       )}
       <Pressable
         onPress={() => void saveProfile()}
         disabled={saving}
         className="items-center rounded-2xl bg-accent py-4"
       >
-        <Text className="text-base font-sans-bold text-accent-foreground">
+        <Text className="text-base font-sans-bold text-white">
           {saving ? "Saving…" : "Save profile"}
         </Text>
       </Pressable>

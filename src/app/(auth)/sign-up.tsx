@@ -5,11 +5,12 @@ import { usePostHog } from "posthog-react-native";
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "expo-router";
-import { Eye, EyeOff } from "lucide-react-native";
-import { useContext, useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react-native";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   Alert,
+  BackHandler,
   Pressable,
   ScrollView,
   Text,
@@ -63,7 +64,7 @@ export default function SignIn() {
     throw new Error("AuthContext provider is missing");
   }
 
-  const { isVerifying, setIsVerifying, setEmail } = auth;
+  const { isVerifying, setIsVerifying, setEmail, setVerificationType } = auth;
   const validationSchema = useMemo(
     () =>
       signUpSchema.superRefine((data, context) => {
@@ -86,6 +87,7 @@ export default function SignIn() {
     getValues,
     setError,
     clearErrors,
+    resetField,
     formState: { errors, isSubmitting },
   } = useForm<SignupFormData>({
     resolver: zodResolver(validationSchema),
@@ -106,6 +108,44 @@ export default function SignIn() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [resendSeconds, setResendSeconds] = useState(0);
   const [resendLoading, setResendLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const isAuthLoading = isSubmitting || verifyLoading || resendLoading || googleLoading;
+
+  const handleBackToCredentials = useCallback(() => {
+    if (isSubmitting || verifyLoading || resendLoading) return;
+
+    void signUp.reset();
+    setIsVerifying(false);
+    setVerificationType("email");
+    setEmail("");
+    resetField("verificationCode");
+    clearErrors("verificationCode");
+    setResendSeconds(0);
+  }, [
+    clearErrors,
+    isSubmitting,
+    resendLoading,
+    resetField,
+    setEmail,
+    setIsVerifying,
+    setVerificationType,
+    signUp,
+    verifyLoading,
+  ]);
+
+  useEffect(() => {
+    if (!isVerifying) return;
+
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        handleBackToCredentials();
+        return true;
+      },
+    );
+
+    return () => subscription.remove();
+  }, [handleBackToCredentials, isVerifying]);
 
   useEffect(() => {
     if (resendSeconds <= 0) return;
@@ -118,6 +158,7 @@ export default function SignIn() {
   }, [resendSeconds]);
 
   const handleGoogleSignIn = async () => {
+    setGoogleLoading(true);
     try {
       const { createdSessionId, setActive } =
         await startGoogleAuthenticationFlow();
@@ -140,6 +181,8 @@ export default function SignIn() {
         "Google sign-in failed",
         error instanceof Error ? error.message : "Please try again.",
       );
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
@@ -173,6 +216,7 @@ export default function SignIn() {
         return;
       }
       setEmail(data.emailAddress);
+      setVerificationType("email");
 
       const sent = await sendVerificationCode();
       if (!sent) {
@@ -236,6 +280,16 @@ export default function SignIn() {
         <View className="flex gap-3">
           {isVerifying ? (
             <View className="mb-3">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Back to sign-up form"
+                disabled={isSubmitting || verifyLoading || resendLoading}
+                onPress={handleBackToCredentials}
+                className="mb-5 flex-row items-center gap-2 self-start"
+              >
+                <ArrowLeft size={20} color={secondaryIconColor} />
+                <Text className="font-sans-semibold text-primary">Back to sign-up</Text>
+              </Pressable>
               <Text
                 className={`text-lg mb-4 font-semibold font-sans-semibold ${errors.verificationCode ? "text-red-500" : "text-primary"}`}
               >
@@ -293,8 +347,8 @@ export default function SignIn() {
               />
 
               <Pressable
-                className={`relative self-start mt-3 ${resendSeconds > 0 || resendLoading ? "opacity-50" : ""}`}
-                disabled={resendSeconds > 0 || resendLoading}
+                className={`relative self-start mt-3 ${resendSeconds > 0 || resendLoading || verifyLoading || isSubmitting ? "opacity-50" : ""}`}
+                disabled={resendSeconds > 0 || resendLoading || verifyLoading || isSubmitting}
                 onPress={() => void sendVerificationCode()}
               >
                 <Text
@@ -403,8 +457,8 @@ export default function SignIn() {
                   </View>
                 )}
               />
-              <Text className="text-muted-foreground -translate-y-2">
-                Minimum 8 characters required
+              <Text className="text-muted-foreground text-sm -translate-y-2">
+                Minimum 15 characters required
               </Text>
               <FormError
                 message={errors.password?.message}
@@ -472,7 +526,7 @@ export default function SignIn() {
                 : () => void handleSubmit(handleSignUp)()
             }
           >
-            <Text className="text-center font-semibold font-sans-semibold text-md text-accent-foreground">
+            <Text className="text-center font-semibold font-sans-semibold text-md text-white">
               {isVerifying ? "Verify" : "Create Account"}
             </Text>
             {((isSubmitting && Object.keys(errors).length === 0) ||
@@ -487,23 +541,29 @@ export default function SignIn() {
             <View className="h-px flex-1 bg-border" />
           </View>
           <Pressable
-            className="flex-row bg-card items-center justify-center gap-3 rounded-xl border border-border px-5 py-3 active:bg-accent"
+            disabled={googleLoading}
+            className={`flex-row bg-card items-center justify-center gap-3 rounded-xl border border-border px-5 py-3 active:bg-border/70 ${googleLoading ? "opacity-50" : ""}`}
             onPress={handleGoogleSignIn}
           >
             <AntDesign name="google" size={24} color="#4285f4" />
             <Text className="font-semibold text-primary">
               Continue with Google
             </Text>
+            {googleLoading && <LoadingSpinner size={20} color={colorScheme === "dark" ? "white" : "black"} />}
           </Pressable>
         </View>
 
       <Text className="text-center mt-3 text-primary">
           Already have an account?{" "}
           <Link href="/sign-in" asChild>
-            <View className="relative translate-y-1">
+            <Pressable
+              disabled={isAuthLoading}
+              accessibilityState={{ disabled: isAuthLoading }}
+              className={`relative translate-y-1 ${isAuthLoading ? "opacity-50" : ""}`}
+            >
               <Text className="text-accent font-sans-bold">Sign In</Text>
               <View className="absolute bottom-0 left-0 w-full h-0.5 bg-accent rounded-full" />
-            </View>
+            </Pressable>
           </Link>
         </Text>
       </ScrollView>

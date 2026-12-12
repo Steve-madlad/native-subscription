@@ -365,7 +365,7 @@ export default function CreateSubscriptionModal({
               className={cn("auth-button", !isValid && "auth-button-disabled")}
               onPress={handleSubmit}
             >
-              <Text className="auth-button-text">Add Subscription</Text>
+              <Text className="auth-button-text text-white!">Add Subscription</Text>
             </Pressable>
           </ScrollView>
         </Animated.View>

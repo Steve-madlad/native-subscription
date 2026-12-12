@@ -98,7 +98,7 @@ function HomeContent({
             className="home-avatar bg-accent"
             source={{ uri: getDiceBearAvatarUrl(String(user?.unsafeMetadata?.dicebearSeed ?? user?.id ?? user?.username ?? "recurrly-user")) }}
           ></Image>
-          <Text className="home-user-name">{user?.firstName ?? user?.username ?? "Account"}</Text>
+          <Text className="home-user-name">{user?.username || "Account"}</Text>
         </View>
 
         <View className="flex-row items-center gap-3">
