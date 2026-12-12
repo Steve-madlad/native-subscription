@@ -4,7 +4,7 @@ import {
   formatSubscriptionDateTime,
 } from "@/lib/utils";
 import SubscriptionIcon from "@/components/subscription-icon";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, useColorScheme } from "react-native";
 
 export default function SubscriptionCard({
   billing,
@@ -18,13 +18,20 @@ export default function SubscriptionCard({
   renewalDate,
   onPress,
 }: SubscriptionCardProps) {
+  const isDark = useColorScheme() === "dark";
+  const cardBackground = color
+    ? isDark
+      ? darkenHexColor(color)
+      : color
+    : undefined;
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`View ${name} subscription details`}
       className={cn("bg-card", "sub-card")}
       onPress={onPress}
-      style={color ? { backgroundColor: color } : undefined}
+      style={cardBackground ? { backgroundColor: cardBackground } : undefined}
     >
       <View className="sub-head">
         <View className="sub-main">
@@ -48,4 +55,16 @@ export default function SubscriptionCard({
       </View>
     </Pressable>
   );
+}
+
+function darkenHexColor(color: string): string {
+  const match = /^#([\da-f]{6})$/i.exec(color);
+  if (!match) return "#273449";
+
+  const value = match[1];
+  const channels = [0, 2, 4].map((offset) =>
+    Math.round(Number.parseInt(value.slice(offset, offset + 2), 16) * 0.3),
+  );
+
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
 }

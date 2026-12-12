@@ -10,13 +10,14 @@ interface SubscriptionIconProps {
 
 export default function SubscriptionIcon({ icon, size = 64, variant = "default" }: SubscriptionIconProps) {
   const isDark = useColorScheme() === "dark";
-  const foreground = isDark ? colors.iconMarkDark : colors.iconMarkLight;
   const frameStyle = {
     width: size,
     height: size,
     borderRadius: Math.round(size * 0.16),
     backgroundColor: isDark
-      ? colors.iconTileDark
+      ? variant === "upcoming"
+        ? colors.iconTileDark
+        : colors.subscriptionIconTileDark
       : variant === "upcoming"
         ? colors.muted
         : colors.iconTileLight,
@@ -32,7 +33,6 @@ export default function SubscriptionIcon({ icon, size = 64, variant = "default" 
     <View style={frameStyle}>
       {isValidElement(icon) ? (
         cloneElement(icon as ReactElement<{ color?: string; size?: number }>, {
-          ...(isDark ? { color: foreground } : {}),
           size: markSize,
         })
       ) : (
@@ -42,7 +42,6 @@ export default function SubscriptionIcon({ icon, size = 64, variant = "default" 
           style={{
             width: markSize,
             height: markSize,
-            ...(isDark ? { tintColor: foreground } : {}),
           }}
         />
       )}

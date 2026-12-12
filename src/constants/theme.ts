@@ -12,6 +12,7 @@ export const colors = {
     subscription: "#8fd1bd",
     iconTileLight: "#fff9e3",
     iconTileDark: "#263449",
+    subscriptionIconTileDark: "#64748b",
     iconMarkLight: "#081126",
     iconMarkDark: "#fff9e3",
 } as const;
