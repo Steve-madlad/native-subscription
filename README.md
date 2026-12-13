@@ -1,5 +1,7 @@
 # Recurrly
 
+<img src="assets/images/banner.webp" alt="Recurrly banner" style="border-radius: 16px;" />
+
 [![Expo](https://img.shields.io/badge/Expo-58.1.1-000020?style=for-the-badge&logo=expo)](https://expo.dev/)
 [![React Native](https://img.shields.io/badge/React_Native-0.88.1-20232A?style=for-the-badge&logo=react)](https://reactnative.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
