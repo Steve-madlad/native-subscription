@@ -1,16 +1,16 @@
+import { applyTheme, getPreference } from "@/lib/app-preferences";
 import { ClerkProvider, useAuth, useUser } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
 import { Ionicons } from "@expo/vector-icons";
 import Constants from "expo-constants";
-import * as SystemUI from "expo-system-ui";
 import { useFonts } from "expo-font";
 import { NavigationBar } from "expo-navigation-bar";
 import { SplashScreen, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import * as SystemUI from "expo-system-ui";
+import { PostHogProvider, usePostHog } from "posthog-react-native";
 import { useEffect, useState } from "react";
 import { Platform, Text, View, useColorScheme } from "react-native";
-import { PostHogProvider, usePostHog } from "posthog-react-native";
-import { applyTheme, getPreference } from "@/lib/app-preferences";
 
 import "@/global.css";
 
@@ -132,9 +132,19 @@ function RootContent({
     getPreference("app-theme")
       .then((value) => {
         if (!active) return;
-        applyTheme(value === "light" || value === "dark" ? value : "system");
+        const choice =
+          value === "light" || value === "dark" || value === "system"
+            ? value
+            : "light";
+
+        applyTheme(choice);
       })
-      .catch((error) => console.error("[Startup] Unable to restore appearance preference:", error))
+      .catch((error) =>
+        console.error(
+          "[Startup] Unable to restore appearance preference:",
+          error,
+        ),
+      )
       .finally(() => {
         if (active) setThemeReady(true);
       });
@@ -156,7 +166,10 @@ function RootContent({
   useEffect(() => {
     if (appReady || startupTimedOut) {
       void SplashScreen.hideAsync().catch((error) => {
-        console.error("[Startup] Unable to hide the native splash screen:", error);
+        console.error(
+          "[Startup] Unable to hide the native splash screen:",
+          error,
+        );
       });
     }
   }, [appReady, startupTimedOut]);
@@ -167,9 +180,13 @@ function RootContent({
     const message = `Startup timed out. Fonts: ${fontsLoaded ? "ready" : "loading"}; Clerk: ${isLoaded ? "ready" : "loading"}; preferences: ${themeReady ? "ready" : "loading"}.`;
     return (
       <View style={{ flex: 1, justifyContent: "center", gap: 12, padding: 24 }}>
-        <Text style={{ fontSize: 20, fontWeight: "700" }}>App is still loading</Text>
+        <Text style={{ fontSize: 20, fontWeight: "700" }}>
+          App is still loading
+        </Text>
         <Text selectable>{message}</Text>
-        {fontError ? <Text selectable>Font error: {fontError.message}</Text> : null}
+        {fontError ? (
+          <Text selectable>Font error: {fontError.message}</Text>
+        ) : null}
       </View>
     );
   }

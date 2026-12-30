@@ -50,7 +50,7 @@ export default function Settings() {
   const { isLoaded, user } = useUser();
   const colorScheme = useColorScheme();
   const foreground = colorScheme === "dark" ? "#f9fafb" : colors.primary;
-  const [themeChoice, setThemeChoice] = useState<ThemeChoice>("system");
+  const [themeChoice, setThemeChoice] = useState<ThemeChoice>("light");
   const [settings, setSettings] = useState<LocalSettings>(defaultSettings);
   const [savingAvatar, setSavingAvatar] = useState(false);
 
@@ -59,7 +59,9 @@ export default function Settings() {
     Promise.all([getPreference("app-theme"), getPreference("user-settings")])
       .then(([theme, savedSettings]) => {
         if (!mounted) return;
-        if (theme === "light" || theme === "dark") setThemeChoice(theme);
+        if (theme === "light" || theme === "dark" || theme === "system") {
+          setThemeChoice(theme);
+        }
         if (savedSettings) {
           try {
             setSettings({ ...defaultSettings, ...JSON.parse(savedSettings) });
@@ -293,7 +295,9 @@ function ProfileEditor({ user }: { user: ClerkUser }) {
   const [username, setUsername] = useState(user.username ?? "");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState<"success" | "error">("success");
+  const [messageType, setMessageType] = useState<"success" | "error">(
+    "success",
+  );
   const canEditUsername = user.username !== null;
 
   const saveProfile = async () => {
@@ -377,7 +381,9 @@ function ProfileEditor({ user }: { user: ClerkUser }) {
             autoComplete="username"
             className="rounded-2xl border border-border bg-background px-4 py-3.5 text-base text-primary"
             placeholder="Username"
-            placeholderTextColor={colorScheme === "dark" ? "#9ca3af" : "#77756d"}
+            placeholderTextColor={
+              colorScheme === "dark" ? "#9ca3af" : "#77756d"
+            }
           />
         </View>
       )}
