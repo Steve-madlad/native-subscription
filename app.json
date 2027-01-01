@@ -2,7 +2,7 @@
   "expo": {
     "name": "Recurly",
     "slug": "recurly",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/logo2.png",
     "scheme": "recurly",
@@ -11,6 +11,7 @@
       "icon": "./assets/images/logo2.png"
     },
     "android": {
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#ea7a53",
         "foregroundImage": "./assets/images/android-adaptive-foreground.png"

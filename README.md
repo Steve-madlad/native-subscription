@@ -1,6 +1,6 @@
-# Recurrly
+# Recurly
 
-<img src="assets/images/banner.webp" alt="Recurrly banner" style="border-radius: 16px; margin-bottom: 16px;" />
+<img src="assets/images/banner.webp" alt="Recurly banner" style="border-radius: 16px; margin-bottom: 16px;" />
 
 [![Expo](https://img.shields.io/badge/Expo-58.1.1-000020?style=for-the-badge&logo=expo)](https://expo.dev/)
 [![React Native](https://img.shields.io/badge/React_Native-0.88.1-20232A?style=for-the-badge&logo=react)](https://reactnative.dev/)
@@ -10,7 +10,7 @@
 [![Clerk](https://img.shields.io/badge/Clerk-Authentication-6C47FF?style=for-the-badge&logo=clerk)](https://clerk.com/)
 [![PostHog](https://img.shields.io/badge/PostHog-Analytics-F54E00?style=for-the-badge&logo=posthog&logoColor=white)](https://posthog.com/)
 
-Recurrly is a cross-platform subscription tracker built with Expo and React Native. It brings recurring plans together, provides a searchable subscription list, summarizes spending in an insights screen, and includes account and appearance settings.
+Recurly is a cross-platform subscription tracker built with Expo and React Native. It brings recurring plans together, provides a searchable subscription list, summarizes spending in an insights screen, and includes account and appearance settings.
 
 ## Features
 
@@ -102,5 +102,3 @@ The native launch splash is configured in `app.json` with `assets/images/splash-
 ## Analytics
 
 PostHog initialization is optional. Set `POSTHOG_PROJECT_TOKEN` to enable it; `POSTHOG_HOST` is optional and defaults to `https://us.i.posthog.com`. The app identifies signed-in users and captures selected events, such as account sign-in/sign-up, subscription creation, and subscription card expansion.
-
-

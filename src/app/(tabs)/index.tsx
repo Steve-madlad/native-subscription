@@ -1,15 +1,19 @@
-import SubscriptionCard from "@/components/subscription-card";
-import UpcomingSubscriptionCard from "@/components/upcoming-subscription-card";
 import CreateSubscriptionModal from "@/components/CreateSubscriptionModal";
 import BalanceCard from "@/components/balance-card";
+import SubscriptionCard from "@/components/subscription-card";
+import UpcomingSubscriptionCard from "@/components/upcoming-subscription-card";
 import {
   HOME_BALANCE,
   HOME_SUBSCRIPTIONS,
   UPCOMING_SUBSCRIPTIONS,
 } from "@/constants/data";
 import { TabBarVisibilityContext } from "@/contexts/tab-bar-visibility";
+import { getDiceBearAvatarUrl } from "@/lib/avatar";
+import { getSubscriptionDetailsHref } from "@/lib/subscription-navigation";
 import { useUser } from "@clerk/expo";
 import ListHeading from "@components/list-heading";
+import { router } from "expo-router";
+import { Plus } from "lucide-react-native";
 import { styled } from "nativewind";
 import { useContext, useEffect, useState } from "react";
 import {
@@ -22,10 +26,6 @@ import {
   type ListRenderItemInfo,
 } from "react-native";
 import { SafeAreaView as SafeArea } from "react-native-safe-area-context";
-import { Plus } from "lucide-react-native";
-import { getDiceBearAvatarUrl } from "@/lib/avatar";
-import { getSubscriptionDetailsHref } from "@/lib/subscription-navigation";
-import { router } from "expo-router";
 
 const SafeAreaView = styled(SafeArea);
 
@@ -45,10 +45,7 @@ export default function Home() {
     setTabBarVisible(true);
   };
 
-  useEffect(
-    () => () => setTabBarVisible(true),
-    [setTabBarVisible],
-  );
+  useEffect(() => () => setTabBarVisible(true), [setTabBarVisible]);
 
   return (
     <SafeAreaView className="p-5 flex-1 bg-background font-sans-extrabold">
@@ -96,7 +93,16 @@ function HomeContent({
         <View className="home-user">
           <Image
             className="home-avatar bg-accent"
-            source={{ uri: getDiceBearAvatarUrl(String(user?.unsafeMetadata?.dicebearSeed ?? user?.id ?? user?.username ?? "recurrly-user")) }}
+            source={{
+              uri: getDiceBearAvatarUrl(
+                String(
+                  user?.unsafeMetadata?.dicebearSeed ??
+                    user?.id ??
+                    user?.username ??
+                    "recurly-user",
+                ),
+              ),
+            }}
           ></Image>
           <Text className="home-user-name">{user?.username || "Account"}</Text>
         </View>
@@ -109,7 +115,10 @@ function HomeContent({
             onPress={onCreateSubscription}
             className="border border-slate-400 rounded-full p-2"
           >
-            <Plus size={25} color={colorScheme === "dark" ? "#f9fafb" : "#081126"} />
+            <Plus
+              size={25}
+              color={colorScheme === "dark" ? "#f9fafb" : "#081126"}
+            />
           </Pressable>
         </View>
       </View>
@@ -135,8 +144,9 @@ function HomeContent({
         />
       </View>
 
-      <ListHeading onPress={() => router.push("/(tabs)/subscriptions")}>All Subscriptions</ListHeading>
+      <ListHeading onPress={() => router.push("/(tabs)/subscriptions")}>
+        All Subscriptions
+      </ListHeading>
     </View>
   );
 }
-

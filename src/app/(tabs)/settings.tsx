@@ -77,7 +77,7 @@ export default function Settings() {
   }, []);
 
   const avatarSeed = String(
-    user?.unsafeMetadata?.dicebearSeed ?? user?.id ?? "recurrly-user",
+    user?.unsafeMetadata?.dicebearSeed ?? user?.id ?? "recurly-user",
   );
 
   const chooseTheme = async (choice: ThemeChoice) => {
@@ -184,7 +184,7 @@ export default function Settings() {
 
         <SettingsSection
           title="Appearance"
-          subtitle="Choose how Recurrly looks on this device."
+          subtitle="Choose how Recurly looks on this device."
         >
           <View className="flex-row gap-2">
             {themeOptions.map((option) => {
@@ -264,7 +264,7 @@ export default function Settings() {
           />
           <View className="ml-3 flex-1">
             <Text className="text-sm font-sans-semibold text-primary">
-              Recurrly
+              Recurly
             </Text>
             <Text className="mt-0.5 text-xs text-muted-foreground">
               Version {Constants.expoConfig?.version ?? "1.0.0"} · Subscription

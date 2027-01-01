@@ -38,7 +38,7 @@ export default function OnboardingScreen() {
             source={require("../../assets/images/splash-pattern.png")}
             resizeMode="contain"
             className="size-full"
-            accessibilityLabel="Recurrly app logo"
+            accessibilityLabel="Recurly app logo"
           />
         </View>
 

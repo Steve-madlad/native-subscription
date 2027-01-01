@@ -15,8 +15,9 @@ export const AuthContext = createContext<AuthContextType | null>(null);
 export default function AuthLayout() {
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
   const [email, setEmail] = useState<string>("");
-  const [verificationType, setVerificationType] =
-    useState<"email" | "device">("email");
+  const [verificationType, setVerificationType] = useState<"email" | "device">(
+    "email",
+  );
   const pathname = usePathname();
   const colorScheme = useColorScheme();
 
@@ -34,12 +35,12 @@ export default function AuthLayout() {
         <View className="col-full-center gap-3">
           <View className="flex-center gap-3">
             <Image
-              source={require("../../../assets/images/logo.png")}
+              source={require("../../../assets/images/logo2.png")}
               className="h-14 w-14 rounded-2xl"
             />
             <View>
               <Text className="font-extrabold font-sans-extrabold text-2xl text-primary">
-                Recurrly
+                Recurly
               </Text>
               <Text className="text-muted-foreground -translate-y-1 text-sm font-bold font-sans-bold">
                 Subscriptions
